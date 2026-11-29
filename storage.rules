@@ -1,0 +1,58 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'mainkode4@gmail.com';
+    }
+
+    function isValidImageUpload() {
+      return request.resource.size <= 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    function isValidResourceUpload() {
+      return request.resource.size <= 20 * 1024 * 1024;
+    }
+
+    // Course thumbnails & lesson visuals (download tokens allow public catalog display via getDownloadURL)
+    match /course-thumbnails/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidImageUpload();
+    }
+
+    match /lesson-images/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidImageUpload();
+    }
+
+    // User avatars scoped by UID folder
+    match /avatars/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && (request.auth.uid == userId || isBootstrapAdmin()) && isValidImageUpload();
+    }
+
+    // Downloadable learning resources
+    match /resources/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidResourceUpload();
+    }
+
+    // Certificates assets
+    match /certificates/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isBootstrapAdmin() && isValidResourceUpload();
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

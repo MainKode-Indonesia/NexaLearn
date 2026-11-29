@@ -1,0 +1,419 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated learner, instructor, or administrator profile with role, XP, level, streak, and privacy preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "role": { "type": "string", "enum": ["student", "instructor", "admin"] },
+        "bio": { "type": "string", "maxLength": 500 },
+        "interests": { "type": "array", "description": "Up to 10 category interest strings" },
+        "totalXP": { "type": "number" },
+        "level": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "longestStreak": { "type": "number" },
+        "lastActivityDate": { "type": "string", "maxLength": 20 },
+        "isSuspended": { "type": "boolean" },
+        "privacySettings": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "totalXP", "level", "currentStreak", "longestStreak", "isSuspended", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server-verified administrator marker document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Non-PII public leaderboard projection without email addresses.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "totalXP": { "type": "number" },
+        "weeklyXP": { "type": "number" },
+        "monthlyXP": { "type": "number" },
+        "level": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "showOnLeaderboard": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "totalXP", "weeklyXP", "monthlyXP", "level", "currentStreak", "showOnLeaderboard", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Course discovery category managed by administrators.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "icon": { "type": "string", "maxLength": 50 },
+        "color": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "status", "order", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Reading-based interactive course catalog item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 180, "pattern": "^[a-z0-9\\-]+$" },
+        "shortDescription": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 5000 },
+        "thumbnailURL": { "type": "string", "maxLength": 1000 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "instructorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "instructorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "estimatedDuration": { "type": "number" },
+        "learningObjectives": { "type": "array" },
+        "prerequisites": { "type": "array" },
+        "skills": { "type": "array" },
+        "tags": { "type": "array" },
+        "searchKeywords": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "featured": { "type": "boolean" },
+        "enrollmentCount": { "type": "number" },
+        "lessonCount": { "type": "number" },
+        "quizCount": { "type": "number" },
+        "completionRequirements": { "type": "object" },
+        "certificateEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "publishedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "shortDescription", "description", "categoryId", "instructorId", "instructorName", "difficulty", "estimatedDuration", "status", "featured", "enrollmentCount", "lessonCount", "quizCount", "certificateEnabled", "createdAt", "updatedAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Ordered curriculum chapter inside a course.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 500 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "order", "createdAt", "updatedAt"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Structured multi-block reading lesson without video.",
+      "type": "object",
+      "properties": {
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 180, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 500 },
+        "contentBlocks": { "type": "array" },
+        "resources": { "type": "array" },
+        "order": { "type": "number" },
+        "estimatedReadingTime": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "attachedQuizId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chapterId", "title", "slug", "contentBlocks", "order", "estimatedReadingTime", "status", "createdAt", "updatedAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Interactive assessment configuration linked to courses or lessons.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "questionIds": { "type": "array" },
+        "passingScore": { "type": "number" },
+        "timeLimit": { "type": "number" },
+        "maxAttempts": { "type": "number" },
+        "shuffleQuestions": { "type": "boolean" },
+        "shuffleOptions": { "type": "boolean" },
+        "allowPrevious": { "type": "boolean" },
+        "feedbackMode": { "type": "string", "enum": ["immediate", "after_submit", "final_only"] },
+        "xpReward": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "questionIds", "passingScore", "timeLimit", "maxAttempts", "shuffleQuestions", "shuffleOptions", "feedbackMode", "xpReward", "status", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Student-readable question prompt and options without answer keys.",
+      "type": "object",
+      "properties": {
+        "questionType": { "type": "string", "enum": ["single_choice", "multiple_choice", "true_false", "fill_blank", "matching", "ordering", "scenario", "short_answer"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "options": { "type": "array" },
+        "matchTargets": { "type": "array" },
+        "points": { "type": "number" },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "tags": { "type": "array" },
+        "imageURL": { "type": "string", "maxLength": 1000 },
+        "codeSnippet": { "type": "string", "maxLength": 4000 },
+        "codeLanguage": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["questionType", "content", "points", "difficulty", "createdAt", "updatedAt"]
+    },
+    "QuestionAnswerKey": {
+      "title": "QuestionAnswerKey",
+      "description": "Protected answer key and explanation inaccessible to students.",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "correctAnswer": { "type": "string", "maxLength": 4000 },
+        "acceptableAnswers": { "type": "array" },
+        "explanation": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["questionId", "correctAnswer", "explanation", "updatedAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Deterministic user-course enrollment and lesson progress state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseTitle": { "type": "string", "maxLength": 160 },
+        "courseSlug": { "type": "string", "maxLength": 180 },
+        "courseThumbnailURL": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["active", "completed"] },
+        "progressPercentage": { "type": "number" },
+        "completedLessonIds": { "type": "array" },
+        "currentLessonId": { "type": "string", "maxLength": 128 },
+        "currentChapterTitle": { "type": "string", "maxLength": 160 },
+        "currentLessonTitle": { "type": "string", "maxLength": 160 },
+        "totalXP": { "type": "number" },
+        "enrolledAt": { "type": "string", "format": "date-time" },
+        "lastAccessedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "status", "progressPercentage", "completedLessonIds", "totalXP", "enrolledAt", "lastAccessedAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Student quiz submission and grading result.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizTitle": { "type": "string", "maxLength": 160 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "answers": { "type": "object" },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "percentage": { "type": "number" },
+        "passed": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending_grading", "graded"] },
+        "questionResults": { "type": "array" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "timeSpent": { "type": "number" },
+        "attemptNumber": { "type": "number" },
+        "xpAwarded": { "type": "number" }
+      },
+      "required": ["userId", "quizId", "answers", "score", "maxScore", "percentage", "passed", "status", "startedAt", "submittedAt", "timeSpent", "attemptNumber", "xpAwarded"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Achievement badge definition with unlock criteria and XP reward.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "icon": { "type": "string", "maxLength": 50 },
+        "criteriaType": { "type": "string", "enum": ["lessons_completed", "quizzes_passed", "perfect_score", "streak_days", "courses_enrolled", "courses_completed"] },
+        "threshold": { "type": "number" },
+        "xpReward": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "icon", "criteriaType", "threshold", "xpReward", "status", "createdAt", "updatedAt"]
+    },
+    "UserAchievement": {
+      "title": "UserAchievement",
+      "description": "Unlocked achievement instance earned by a learner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "achievementId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "achievementTitle": { "type": "string", "maxLength": 120 },
+        "achievementIcon": { "type": "string", "maxLength": 50 },
+        "xpReward": { "type": "number" },
+        "earnedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "achievementId", "achievementTitle", "xpReward", "earnedAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Verifiable completion certificate issued upon fulfilling course completion rules.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "courseName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "instructorName": { "type": "string", "maxLength": 100 },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "verificationCode": { "type": "string", "minLength": 6, "maxLength": 64, "pattern": "^[a-zA-Z0-9\\-]+$" },
+        "status": { "type": "string", "enum": ["valid", "revoked"] }
+      },
+      "required": ["userId", "courseId", "studentName", "courseName", "issuedAt", "verificationCode", "status"]
+    },
+    "LearningActivity": {
+      "title": "LearningActivity",
+      "description": "Timestamped learning event used for streaks and weekly activity graphs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activityType": { "type": "string", "enum": ["lesson_completed", "quiz_passed", "course_completed", "enrollment"] },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseTitle": { "type": "string", "maxLength": 160 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "quizId": { "type": "string", "maxLength": 128 },
+        "xpEarned": { "type": "number" },
+        "dateKey": { "type": "string", "maxLength": 20 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "activityType", "xpEarned", "dateKey", "timestamp"]
+    },
+    "LessonNote": {
+      "title": "LessonNote",
+      "description": "Private learner study notes scoped to a specific course lesson.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lessonId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "content": { "type": "string", "maxLength": 10000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "lessonId", "content", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration, XP rules, testimonials, and feature flags.",
+      "type": "object",
+      "properties": {
+        "platformName": { "type": "string", "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "xpPerLesson": { "type": "number" },
+        "xpPerQuizPass": { "type": "number" },
+        "xpPerCourseComplete": { "type": "number" },
+        "xpPerLevel": { "type": "number" },
+        "allowRegistration": { "type": "boolean" },
+        "leaderboardEnabled": { "type": "boolean" },
+        "requireSequentialLessons": { "type": "boolean" },
+        "cloudFunctionsEnabled": { "type": "boolean" },
+        "testimonials": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platformName", "xpPerLesson", "xpPerQuizPass", "xpPerCourseComplete", "xpPerLevel", "allowRegistration", "leaderboardEnabled", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user profiles isolated by owner or admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted administrator lookup documents."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII leaderboard entries."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Course categories."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Course catalog items."
+    },
+    "/courses/{courseId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/Chapter" },
+      "description": "Ordered chapters within a course."
+    },
+    "/courses/{courseId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Structured reading lessons within a course."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Quiz metadata and rules."
+    },
+    "/questionBank/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Student-readable question prompts without answer keys."
+    },
+    "/questionAnswerKeys/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionAnswerKey" },
+      "description": "Restricted answer keys readable only by admins and instructors."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Student course enrollments and progress."
+    },
+    "/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Quiz attempt submissions and results."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/Achievement" },
+      "description": "Achievement definitions."
+    },
+    "/userAchievements/{docId}": {
+      "schema": { "$ref": "#/entities/UserAchievement" },
+      "description": "Earned achievements per user."
+    },
+    "/certificates/{certificateId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Issued completion certificates."
+    },
+    "/learningActivity/{activityId}": {
+      "schema": { "$ref": "#/entities/LearningActivity" },
+      "description": "Daily learning activity log entries."
+    },
+    "/lessonNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/LessonNote" },
+      "description": "Private student notes per lesson."
+    },
+    "/platformSettings/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Platform-wide configuration."
+    }
+  }
+}

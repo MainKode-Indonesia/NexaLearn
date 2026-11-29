@@ -1,0 +1,6 @@
+{
+  "name": "NexaLearn",
+  "description": "Interactive reading-based Learning Management System with structured visual lessons, exercises, quizzes, gamification, certificates, and admin studio powered by Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1453 @@
+# MASTER PROMPT — NexaLearn
+## Interactive Learning Management System | React + Full Firebase
+
+Build a complete, modern, responsive, full-stack Learning Management System (LMS) web application called **NexaLearn**.
+
+This platform is a digital learning website focused on reading-based learning, interactive educational content, exercises, quizzes, and learning progress tracking.
+
+**This platform MUST NOT use video lessons.** The entire learning experience should be built around written content, visual illustrations, interactive components, practical exercises, and assessments.
+
+The application must be a real functional product connected to Firebase, not just a UI prototype.
+
+---
+
+## 1. TECH STACK
+
+Use the following stack:
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui (where available)
+- Lucide React icons
+- Firebase Authentication
+- Cloud Firestore
+- Firebase Storage
+- Firebase Cloud Functions (for secure server-side operations when necessary)
+- Firebase App Check (prepared for production)
+- React Router
+- React Hook Form
+- Zod for validation
+
+All application data must use Firebase.
+
+Do not use:
+- LocalStorage as a primary database
+- Mock authentication
+- Fake backend APIs
+- Hardcoded course data as the production data source
+- Simulated quiz scores
+- Static dashboards that do not reflect actual Firestore data
+
+Local state can be used for temporary UI state, but persistent application data must be stored in Firebase.
+
+---
+
+## 2. PRODUCT CONCEPT
+
+NexaLearn is an online learning platform where users can:
+
+- Discover courses
+- Enroll in courses
+- Learn through structured text and visual lessons
+- Complete interactive exercises
+- Take quizzes
+- Receive instant feedback
+- Track learning progress
+- Earn XP and achievements
+- View their learning statistics
+- Earn certificates after completing eligible courses
+
+The platform should feel like a premium educational SaaS product, not a generic school website.
+
+The experience should be clean, intuitive, motivating, and easy to use for beginner to intermediate learners.
+
+---
+
+## 3. DESIGN SYSTEM & VISUAL DIRECTION
+
+Create a premium, modern educational platform interface.
+
+### Design style
+- Modern SaaS dashboard
+- Minimalist and clean
+- Premium editorial design
+- Spacious layouts
+- Rounded cards, but not excessively rounded
+- Subtle shadows and borders
+- Smooth animations
+- Excellent typography hierarchy
+- High-quality empty states
+- Responsive design
+
+### Color palette
+
+Use a refined palette:
+
+- Background: `#F8FAFC`
+- Surface: `#FFFFFF`
+- Primary: `#635BFF`
+- Secondary: `#8B85FF`
+- Text: `#172033`
+- Muted text: `#64748B`
+- Success: `#22C55E`
+- Warning: `#F59E0B`
+- Danger: `#EF4444`
+
+Support both light and dark themes.
+
+### Typography
+
+Use:
+- Inter
+- Geist
+- Plus Jakarta Sans
+
+Prefer Plus Jakarta Sans or Inter for the primary interface.
+
+### UI behavior
+
+- Smooth transitions
+- Button hover states
+- Loading skeletons
+- Toast notifications
+- Modal dialogs
+- Dropdown menus
+- Animated progress indicators
+- Responsive navigation
+- Accessible keyboard interactions
+- Mobile-friendly touch controls
+
+Avoid clutter, excessive gradients, excessive glassmorphism, and oversized typography.
+
+---
+
+## 4. APPLICATION STRUCTURE
+
+Create the following pages and routes.
+
+### Public pages
+
+- `/` — Landing page
+- `/explore` — Course catalog
+- `/courses/:slug` — Course detail page
+- `/login` — Login
+- `/register` — Registration
+- `/forgot-password` — Password recovery
+
+### Student pages
+
+- `/dashboard` — Student dashboard
+- `/my-learning` — Enrolled courses
+- `/learn/:courseId/:lessonId` — Learning workspace
+- `/quiz/:quizId` — Interactive quiz
+- `/achievements` — Achievements and badges
+- `/leaderboard` — Leaderboard
+- `/certificates` — Certificates
+- `/profile` — Profile settings
+
+### Admin pages
+
+- `/admin` — Admin dashboard
+- `/admin/courses` — Course management
+- `/admin/courses/create` — Create course
+- `/admin/courses/:courseId/edit` — Edit course
+- `/admin/lessons` — Lesson management
+- `/admin/quizzes` — Quiz management
+- `/admin/questions` — Question bank
+- `/admin/users` — User management
+- `/admin/enrollments` — Enrollment management
+- `/admin/analytics` — Analytics
+- `/admin/settings` — Platform settings
+
+Protect all authenticated routes and implement role-based access control.
+
+---
+
+## 5. LANDING PAGE
+
+Build a polished homepage that includes:
+
+### Navigation
+- NexaLearn logo
+- Explore
+- Learning paths
+- About
+- Login
+- Get Started button
+
+### Hero section
+
+Headline:
+
+**Learn something new.  
+Build something meaningful.**
+
+Supporting text:
+
+Discover practical courses, master new skills, and test your knowledge through interactive learning experiences.
+
+Buttons:
+- Explore Courses
+- Start Learning
+
+Include a beautiful visual representation of the learning dashboard, course cards, progress, and quiz interface.
+
+### Homepage sections
+
+1. Hero section
+2. Featured courses
+3. Popular learning paths
+4. How NexaLearn works
+5. Learning benefits
+6. Learning statistics (only display real data or configurable statistics)
+7. Testimonials (admin-configurable or clearly designated content)
+8. Call to action
+9. Footer
+
+Do not invent fake platform statistics such as number of students or completed courses. If no data exists, use non-numeric promotional content.
+
+---
+
+## 6. AUTHENTICATION SYSTEM
+
+Use Firebase Authentication.
+
+Implement:
+
+- Email and password registration
+- Login
+- Logout
+- Forgot password
+- Reset password through Firebase email
+- Email verification support
+- Persistent authentication state
+- Protected routes
+- Role-based permissions
+
+Registration fields:
+
+- Full name
+- Email
+- Password
+- Confirm password
+- Agree to terms
+
+Upon successful registration:
+
+1. Create Firebase Authentication user.
+2. Create a corresponding Firestore `users` document.
+3. Set the default role to `student`.
+4. Initialize XP, level, streak, and progress fields.
+5. Redirect to student dashboard.
+
+Never allow users to assign themselves the admin role during registration.
+
+---
+
+## 7. STUDENT DASHBOARD
+
+Create a personalized student dashboard connected to real Firestore data.
+
+### Dashboard widgets
+
+- Welcome message
+- Profile avatar
+- Current level
+- Total XP
+- Learning streak
+- Courses in progress
+- Courses completed
+- Overall learning progress
+- Weekly activity
+- Recent learning activity
+- Recommended courses
+- Continue learning card
+
+### Continue learning
+
+Display the last accessed course and lesson.
+
+Include:
+- Course thumbnail
+- Course title
+- Current chapter
+- Current lesson
+- Completion progress
+- Continue Learning button
+
+The Continue Learning button must navigate to the user's actual last learning position.
+
+### Weekly activity
+
+Create a visual activity chart showing actual learning activity.
+
+Use real Firestore data, such as completed lessons and quiz attempts.
+
+### Recommended courses
+
+Show courses based on:
+- Categories
+- User interests
+- Courses not yet enrolled
+- Popular published courses
+
+Do not recommend already completed courses by default.
+
+---
+
+## 8. COURSE CATALOG
+
+Route: `/explore`
+
+Create a complete course discovery page.
+
+### Features
+
+- Search courses
+- Filter by category
+- Filter by difficulty
+- Filter by duration
+- Sort by newest
+- Sort by popularity
+- Sort alphabetically
+- Featured courses
+- Course grid
+- Pagination or load more
+
+### Course card
+
+Each card should display:
+
+- Course thumbnail
+- Course title
+- Short description
+- Instructor
+- Category
+- Difficulty
+- Estimated duration
+- Number of lessons
+- Enrollment count (actual data)
+- Rating, only if genuine ratings are implemented
+- Course status or featured indicator
+
+### Course categories
+
+Examples:
+
+- Web Development
+- Programming
+- Design
+- Business
+- Technology
+- Digital Marketing
+- Data
+- Productivity
+
+Categories must be manageable from the admin system.
+
+---
+
+## 9. COURSE DETAIL PAGE
+
+Route: `/courses/:slug`
+
+Display:
+
+- Course cover
+- Course title
+- Description
+- Instructor information
+- Category
+- Difficulty
+- Course duration
+- Learning objectives
+- Prerequisites
+- Skills you'll learn
+- Course curriculum
+- Total chapters
+- Total lessons
+- Total quizzes
+- Enrollment status
+
+Include an Enroll button.
+
+When a student enrolls:
+
+1. Create enrollment record in Firestore.
+2. Prevent duplicate enrollment.
+3. Initialize progress.
+4. Update enrollment counts safely.
+5. Redirect to the learning workspace.
+
+If the user is already enrolled, show Continue Learning instead.
+
+---
+
+## 10. LEARNING WORKSPACE
+
+Route: `/learn/:courseId/:lessonId`
+
+This is the most important part of the platform.
+
+Create a distraction-free learning interface.
+
+### Layout
+
+Desktop:
+- Left sidebar: course curriculum
+- Main content: lesson
+- Optional right-side learning tools or collapsible notes
+
+Mobile:
+- Collapsible curriculum drawer
+- Full-width lesson content
+- Mobile-friendly navigation
+
+### Sidebar curriculum
+
+Display:
+
+- Course title
+- Overall course progress
+- Chapters
+- Lessons
+- Quiz indicators
+- Lesson completion indicators
+- Current lesson highlight
+
+Allow expanding and collapsing chapters.
+
+### Lesson content system
+
+Lessons must support multiple content blocks, not just a single text field.
+
+Implement these content block types:
+
+1. Rich text
+2. Heading
+3. Paragraph
+4. Image
+5. Image gallery
+6. Quote
+7. Note or callout
+8. Code block
+9. Table
+10. Bullet list
+11. Numbered list
+12. Interactive example
+13. Knowledge check
+14. Downloadable resource
+15. Accordion
+16. Comparison block
+17. Step-by-step instruction
+
+Use a structured lesson renderer.
+
+Example lesson content:
+
+- Introduction
+- Learning objectives
+- Main explanation
+- Visual illustration
+- Practical example
+- Key takeaways
+- Knowledge check
+- Related quiz
+
+Support code syntax highlighting.
+
+Images must be uploaded to Firebase Storage, not stored as base64 strings in Firestore.
+
+### Learning navigation
+
+Buttons:
+
+- Previous Lesson
+- Mark as Complete
+- Next Lesson
+
+When a lesson is marked complete:
+
+- Save completion to Firestore
+- Update course progress
+- Update dashboard
+- Award XP
+- Record learning activity
+- Unlock the next lesson according to course settings
+
+Prevent duplicate XP rewards for the same lesson completion.
+
+Show a completion celebration animation, but keep it subtle.
+
+---
+
+## 11. INTERACTIVE QUIZ ENGINE
+
+Build a flexible quiz engine.
+
+The quiz system must be fully functional, not a visual mockup.
+
+### Supported question types
+
+1. Single choice
+2. Multiple choice
+3. True or false
+4. Fill in the blank
+5. Matching pairs
+6. Ordering sequence
+7. Scenario-based questions
+8. Short answer with predefined acceptable answers
+
+### Quiz interface
+
+Display:
+
+- Quiz title
+- Quiz description
+- Number of questions
+- Question progress
+- Progress bar
+- Question number
+- Question content
+- Answer options
+- Submit answer
+- Next question
+- Previous question (if enabled)
+- Flag question
+- Timer (optional, configurable)
+- Review answers
+
+### Quiz behavior
+
+- Shuffle questions if enabled
+- Shuffle options if enabled
+- Save answers while taking the quiz
+- Validate unanswered questions
+- Support timed and untimed quizzes
+- Support single attempt or multiple attempts
+- Support configurable passing score
+- Support configurable feedback mode
+
+### Feedback modes
+
+- Immediate feedback after each answer
+- Feedback after submitting the quiz
+- No feedback until final result
+
+### Results page
+
+After submitting a quiz, display:
+
+- Score
+- Percentage
+- Pass or fail status
+- Correct answers
+- Incorrect answers
+- Explanations
+- Time spent
+- XP earned
+- Retry button, if permitted
+- Return to lesson
+
+Example:
+
+**Your result: 85%**
+
+You passed the quiz!
+
+Display a question-by-question review.
+
+### Quiz security
+
+Never expose correct answers to students before submission in ways that allow easy retrieval from client-side data.
+
+Implement secure quiz submission and scoring through Firebase Cloud Functions where possible.
+
+If Cloud Functions are not configured, clearly explain the limitations of client-side scoring and do not claim it is fully secure.
+
+---
+
+## 12. GAMIFICATION SYSTEM
+
+Implement a learning-focused gamification system.
+
+### XP
+
+Students can earn XP for:
+
+- Completing lessons
+- Passing quizzes
+- Completing courses
+- Daily learning activities
+- Achievements
+
+Example XP values should be configurable from admin settings.
+
+Prevent duplicate rewards.
+
+### Levels
+
+Create a level system based on accumulated XP.
+
+Display:
+
+- Current level
+- Total XP
+- XP required for next level
+- Progress to next level
+
+### Learning streak
+
+Track consecutive days where the user completes a meaningful learning activity.
+
+Display:
+- Current streak
+- Longest streak
+- Calendar visualization
+
+Handle timezone-aware daily activity calculations.
+
+### Achievements
+
+Examples:
+
+- First Lesson — complete your first lesson
+- Quick Learner — complete five lessons
+- Quiz Master — achieve a high score in quizzes
+- Perfect Score — score 100%
+- Consistent Learner — maintain a seven-day streak
+- Course Explorer — enroll in multiple courses
+- Completionist — complete a course
+
+Achievements must be awarded based on actual events, not manually simulated.
+
+### Leaderboard
+
+Create optional leaderboards based on:
+
+- XP earned in the current week
+- Monthly XP
+- All-time XP
+
+Respect user privacy settings.
+
+Do not expose email addresses on the leaderboard.
+
+---
+
+## 13. CERTIFICATE SYSTEM
+
+Implement certificates for completed courses.
+
+A certificate should include:
+
+- Student name
+- Course name
+- Completion date
+- Certificate ID
+- Platform name
+- Verification code
+- Certificate design
+
+Create:
+
+- Certificate listing page
+- Certificate preview
+- Download PDF
+- Certificate verification page
+
+Certificates should only be issued when the course completion requirements are fulfilled.
+
+If PDF generation is implemented, use a reliable PDF generation solution.
+
+Certificate verification route:
+
+`/verify/:certificateId`
+
+Display valid or invalid certificate status.
+
+---
+
+## 14. ADMIN DASHBOARD
+
+Create a complete admin panel.
+
+The admin UI should be visually consistent with the student application but optimized for content management.
+
+### Admin overview
+
+Display real metrics:
+
+- Total users
+- Active learners
+- Total courses
+- Published courses
+- Draft courses
+- Total enrollments
+- Completed courses
+- Quiz activity
+- Recent registrations
+
+Include charts based on real Firestore data.
+
+Do not use fake chart data in production.
+
+### Admin navigation
+
+- Overview
+- Courses
+- Categories
+- Chapters
+- Lessons
+- Quizzes
+- Question Bank
+- Users
+- Enrollments
+- Achievements
+- Certificates
+- Analytics
+- Platform Settings
+
+---
+
+## 15. COURSE BUILDER
+
+Create a functional course creation and editing system.
+
+### Course fields
+
+- Title
+- Slug
+- Short description
+- Full description
+- Thumbnail
+- Category
+- Difficulty
+- Instructor
+- Estimated duration
+- Learning objectives
+- Prerequisites
+- Tags
+- Featured status
+- Course visibility
+- Course completion requirements
+- Certificate eligibility
+
+### Course statuses
+
+- Draft
+- Published
+- Archived
+
+### Course builder functionality
+
+- Create course
+- Edit course
+- Delete course
+- Publish course
+- Unpublish course
+- Preview course
+- Upload thumbnail
+- Add chapters
+- Reorder chapters
+- Add lessons
+- Reorder lessons
+- Add quizzes
+- Configure completion requirements
+
+Changes must be persisted to Firestore.
+
+Implement confirmation dialogs for destructive actions.
+
+---
+
+## 16. LESSON BUILDER
+
+Create an admin lesson editor.
+
+Features:
+
+- Lesson title
+- Lesson description
+- Lesson slug
+- Chapter assignment
+- Content block editor
+- Drag and drop block ordering
+- Preview mode
+- Draft and published state
+- Estimated reading time
+- Optional quiz attachment
+- Optional downloadable resources
+
+The lesson editor should make it easy for instructors to create rich lessons without coding.
+
+### Content editor
+
+Allow administrators to add, remove, edit, and reorder content blocks.
+
+Each block should have its own configuration interface.
+
+For example:
+
+- Text block → rich text editor
+- Image block → upload to Firebase Storage
+- Code block → language selection and code editor
+- Quote block → quote text and author
+- Quiz block → select quiz
+- Callout block → message and type
+
+Save drafts automatically when appropriate, with a clear saving status.
+
+---
+
+## 17. QUIZ BUILDER & QUESTION BANK
+
+Create an advanced quiz builder.
+
+### Quiz settings
+
+- Quiz title
+- Description
+- Course association
+- Lesson association
+- Passing score
+- Time limit
+- Maximum attempts
+- Question randomization
+- Answer randomization
+- Feedback mode
+- XP reward
+- Published or draft status
+
+### Question bank
+
+Administrators should be able to:
+
+- Create questions
+- Edit questions
+- Delete questions
+- Categorize questions
+- Add tags
+- Assign difficulty
+- Search questions
+- Reuse questions in different quizzes
+
+### Question editor
+
+Each question must support:
+
+- Question content
+- Question type
+- Answer options
+- Correct answer(s)
+- Explanation
+- Points
+- Difficulty
+- Tags
+- Optional image
+- Optional code snippet
+
+Support all quiz types listed in the quiz engine.
+
+---
+
+## 18. USER MANAGEMENT
+
+Admin users can:
+
+- View users
+- Search users
+- Filter by role
+- Filter by registration date
+- View learning activity
+- View enrolled courses
+- View quiz results
+- View XP and level
+- Suspend or reactivate accounts (where supported)
+
+Roles:
+
+- `student`
+- `instructor`
+- `admin`
+
+Permissions must be enforced at the backend/security layer, not only by hiding buttons in the UI.
+
+Users must never be able to modify their own roles through normal client-side operations.
+
+Implement a secure admin bootstrap method. Do not allow public registration to create admin accounts. Provide clear instructions for manually assigning the first administrator securely through Firebase Console or a trusted server-side process.
+
+---
+
+## 19. FIREBASE DATABASE STRUCTURE
+
+Use Cloud Firestore with a scalable structure.
+
+Suggested collections:
+
+### `users/{uid}`
+
+- displayName
+- email
+- photoURL
+- role
+- bio
+- interests
+- totalXP
+- level
+- currentStreak
+- longestStreak
+- lastActivityDate
+- createdAt
+- updatedAt
+- isSuspended
+- privacySettings
+
+### `courses/{courseId}`
+
+- title
+- slug
+- description
+- shortDescription
+- thumbnailURL
+- categoryId
+- instructorId
+- instructorName
+- difficulty
+- estimatedDuration
+- learningObjectives
+- prerequisites
+- tags
+- status
+- featured
+- enrollmentCount
+- lessonCount
+- quizCount
+- completionRequirements
+- certificateEnabled
+- createdAt
+- updatedAt
+- publishedAt
+
+### `courses/{courseId}/chapters/{chapterId}`
+
+- title
+- description
+- order
+- createdAt
+- updatedAt
+
+### `courses/{courseId}/lessons/{lessonId}`
+
+- title
+- description
+- contentBlocks
+- order
+- estimatedReadingTime
+- status
+- attachedQuizId
+- createdAt
+- updatedAt
+
+### `quizzes/{quizId}`
+
+- title
+- description
+- courseId
+- lessonId
+- questionIds
+- passingScore
+- timeLimit
+- maxAttempts
+- shuffleQuestions
+- shuffleOptions
+- feedbackMode
+- xpReward
+- status
+- createdAt
+- updatedAt
+
+### `questionBank/{questionId}`
+
+- questionType
+- content
+- options
+- correctAnswer
+- explanation
+- points
+- difficulty
+- tags
+- imageURL
+- codeSnippet
+- createdAt
+- updatedAt
+
+Protect quiz answers so students cannot access correct answers before submission.
+
+Consider separating student-readable question content from protected answer keys.
+
+### `enrollments/{enrollmentId}`
+
+- userId
+- courseId
+- enrolledAt
+- lastAccessedAt
+- completedAt
+- status
+- progressPercentage
+- completedLessonIds
+- currentLessonId
+- totalXP
+
+Use a consistent enrollment ID or document ID strategy to prevent duplicate enrollments.
+
+### `quizAttempts/{attemptId}`
+
+- userId
+- quizId
+- courseId
+- answers
+- score
+- percentage
+- passed
+- startedAt
+- submittedAt
+- timeSpent
+- attemptNumber
+- xpAwarded
+
+Do not store sensitive answer keys inside student-accessible attempt documents.
+
+### `achievements/{achievementId}`
+
+- title
+- description
+- icon
+- criteria
+- xpReward
+- status
+
+### `userAchievements/{documentId}`
+
+- userId
+- achievementId
+- earnedAt
+
+### `certificates/{certificateId}`
+
+- userId
+- courseId
+- studentName
+- courseName
+- issuedAt
+- verificationCode
+- status
+
+### `learningActivity/{activityId}`
+
+- userId
+- activityType
+- courseId
+- lessonId
+- quizId
+- xpEarned
+- timestamp
+
+### `categories/{categoryId}`
+
+- name
+- slug
+- description
+- icon
+- color
+- status
+- order
+
+### `platformSettings/{documentId}`
+
+Store configurable settings such as:
+
+- Platform name
+- Logo
+- XP rules
+- Level rules
+- Default course settings
+- Certificate template
+- Registration settings
+- Leaderboard settings
+
+Adjust the structure when necessary for proper scalability, security, and performance.
+
+---
+
+## 20. FIREBASE STORAGE
+
+Use Firebase Storage for:
+
+- Course thumbnails
+- Lesson images
+- Image galleries
+- User avatars
+- Certificate assets
+- Downloadable learning resources
+
+Organize storage paths logically:
+
+- `course-thumbnails/`
+- `lesson-images/`
+- `avatars/`
+- `resources/`
+- `certificates/`
+
+Implement upload progress, file validation, size limits, and error handling.
+
+Do not store image files directly in Firestore.
+
+---
+
+## 21. FIRESTORE SECURITY RULES
+
+Create comprehensive Firestore security rules.
+
+Requirements:
+
+- Public users can only read published courses and published lessons.
+- Authenticated users can read their own user profile.
+- Users can update allowed profile fields only.
+- Users cannot change their own role.
+- Students can only read and update their own enrollment progress within permitted fields.
+- Students cannot write their own XP balance directly.
+- Quiz answer keys must not be accessible to students.
+- Quiz attempts must be restricted to their owner.
+- Students cannot create certificates manually.
+- Admin-only operations must be protected.
+- Instructor access must be limited to permitted courses.
+- Validate field types and permitted fields wherever possible.
+- Prevent unauthorized deletes.
+- Prevent privilege escalation.
+
+Also create Firebase Storage security rules with proper access restrictions.
+
+Do not use open security rules such as:
+
+`allow read, write: if true;`
+
+Do not use temporary permissive rules in the final implementation.
+
+---
+
+## 22. FIREBASE CLOUD FUNCTIONS
+
+Use Cloud Functions for operations that must not be trusted to the client.
+
+Implement secure functions for:
+
+- Quiz submission and grading
+- XP awarding
+- Achievement awarding
+- Level updates
+- Course completion
+- Certificate issuance
+- Enrollment validation
+- Streak calculation
+- Admin operations, where appropriate
+
+Ensure operations are idempotent where possible, so repeated requests cannot duplicate XP, certificates, or achievements.
+
+Use transactions or atomic updates where necessary.
+
+If Cloud Functions require billing or a specific Firebase plan, clearly inform the developer and provide setup instructions.
+
+Do not pretend functions are deployed if they are not.
+
+---
+
+## 23. ANALYTICS
+
+Create an analytics page for administrators.
+
+Include:
+
+- Course enrollment trends
+- Course completion rates
+- Quiz performance
+- Average scores
+- Pass rates
+- Most popular courses
+- Lesson engagement
+- Active learners
+- User growth
+
+All analytics must be calculated from actual Firestore records.
+
+Optimize queries and avoid loading the entire database into the browser for analytics.
+
+Use Firestore aggregation queries, summarized documents, or Cloud Functions when appropriate.
+
+---
+
+## 24. SEARCH
+
+Implement course search.
+
+Search fields:
+
+- Course title
+- Description
+- Tags
+- Category
+
+Firestore does not support full-text search natively. Implement a reasonable initial search strategy using normalized searchable fields and prefix search where appropriate.
+
+Keep the architecture ready for a future external search provider, but do not require one for the initial implementation.
+
+---
+
+## 25. RESPONSIVE DESIGN
+
+Ensure complete responsiveness.
+
+### Desktop
+- Sidebar navigation
+- Multi-column dashboard
+- Full curriculum view
+- Admin data tables
+
+### Tablet
+- Adaptive grid
+- Collapsible sidebar
+- Touch-friendly controls
+
+### Mobile
+- Bottom navigation or compact navigation
+- Mobile curriculum drawer
+- Single-column course cards
+- Responsive quiz interface
+- Properly sized buttons
+- No horizontal overflow
+- Readable lesson content
+- Responsive tables that convert to cards or scroll safely
+
+Test layouts at common screen widths.
+
+---
+
+## 26. LOADING, EMPTY, AND ERROR STATES
+
+Every Firebase-connected page must include:
+
+### Loading
+- Skeleton loaders
+- Progress indicators
+
+### Empty states
+- No enrolled courses
+- No search results
+- No quiz attempts
+- No achievements
+- No certificates
+- No courses created
+- No users found
+
+Provide useful actions for each empty state.
+
+### Error states
+- Firebase connection errors
+- Authentication errors
+- Permission errors
+- Upload failures
+- Quiz submission failures
+- Network interruptions
+
+Use readable error messages.
+
+Do not leave the user with a blank screen.
+
+---
+
+## 27. PROJECT ARCHITECTURE
+
+Organize the application cleanly.
+
+Suggested structure:
+
+`src/`
+- `components/`
+  - `ui/`
+  - `layout/`
+  - `courses/`
+  - `lessons/`
+  - `quiz/`
+  - `dashboard/`
+  - `admin/`
+- `pages/`
+- `layouts/`
+- `hooks/`
+- `contexts/`
+- `services/`
+  - `firebase/`
+  - `auth/`
+  - `courses/`
+  - `lessons/`
+  - `quizzes/`
+  - `enrollments/`
+  - `progress/`
+  - `achievements/`
+- `types/`
+- `utils/`
+- `routes/`
+
+`functions/`
+- Cloud Functions
+- Server-side quiz grading
+- XP processing
+- Certificates
+- Admin utilities
+
+`public/`
+
+Use reusable components.
+
+Avoid putting the entire application into one massive React component.
+
+Use clear TypeScript types.
+
+---
+
+## 28. ENVIRONMENT CONFIGURATION
+
+Create `.env.example` for Firebase configuration.
+
+Expected variables:
+
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_STORAGE_BUCKET`
+- `VITE_FIREBASE_MESSAGING_SENDER_ID`
+- `VITE_FIREBASE_APP_ID`
+
+Create:
+
+- Firebase initialization file
+- Auth provider
+- Firestore service layer
+- Storage service
+- Centralized error handling
+- Environment variable validation
+
+Never expose service account credentials, private keys, or Firebase Admin SDK credentials in frontend code.
+
+---
+
+## 29. IMPLEMENTATION REQUIREMENTS
+
+Build the application in a structured way.
+
+Prioritize these phases:
+
+### Phase 1 — Core foundation
+
+- UI design system
+- Routing
+- Responsive layouts
+- Firebase setup
+- Authentication
+- User profiles
+- Role-based access
+
+### Phase 2 — Learning system
+
+- Course catalog
+- Course detail
+- Enrollment
+- Chapters
+- Lessons
+- Lesson content renderer
+- Learning progress tracking
+
+### Phase 3 — Quiz system
+
+- Quiz builder
+- Question bank
+- Interactive quiz interface
+- Scoring
+- Feedback
+- Quiz attempts
+
+### Phase 4 — Gamification
+
+- XP
+- Levels
+- Streaks
+- Achievements
+- Leaderboard
+
+### Phase 5 — Admin
+
+- Admin dashboard
+- Course management
+- Lesson editor
+- Quiz management
+- User management
+- Analytics
+
+### Phase 6 — Completion features
+
+- Certificates
+- PDF generation
+- Verification page
+- Final security audit
+- Performance optimization
+
+---
+
+## 30. IMPORTANT DEVELOPMENT INSTRUCTIONS
+
+- Do not create a fake dashboard with hardcoded statistics.
+- Do not create buttons that do nothing.
+- Do not use mock login credentials as real authentication.
+- Do not create fake quiz submissions.
+- Do not use video content anywhere in the platform.
+- Do not use placeholder links for core navigation.
+- Do not leave the main features as TODOs.
+- Do not store production data in localStorage.
+- Do not allow users to elevate their privileges.
+- Do not expose quiz answers.
+- Do not use insecure Firebase rules.
+- Do not duplicate Firebase initialization.
+- Do not create unnecessarily complicated architecture.
+- Ensure all pages use consistent UI components.
+- Ensure every CRUD action has proper loading and success/error handling.
+- Make the code maintainable and scalable.
+
+If a feature requires Firebase configuration that is not available yet, build its implementation and clearly indicate which configuration is needed. Do not replace it with a fake simulation.
+
+---
+
+## 31. INITIAL BUILD INSTRUCTION
+
+Begin by building the complete visual foundation and core application structure.
+
+First, implement:
+
+1. Design system
+2. Landing page
+3. Authentication pages
+4. Firebase initialization
+5. Authentication context
+6. Protected routing
+7. Student dashboard layout
+8. Course catalog UI
+9. Admin dashboard layout
+10. Firestore service architecture
+
+Then continue with the learning system, quiz engine, and admin functionality.
+
+The initial result must already look like a premium, polished, production-oriented learning platform.
+
+Make the landing page and dashboard visually impressive, but ensure that functionality, Firebase integration, security, and maintainability remain the highest priorities.
+
+**Final goal: A fully functional Firebase-powered interactive LMS where students learn by reading, exploring visual materials, completing exercises, and taking quizzes — without any video lessons.**
